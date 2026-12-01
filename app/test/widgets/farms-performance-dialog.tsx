@@ -67,6 +67,7 @@ import {
 } from "@/utils/launchpad-rewards";
 import { getLaunchpadAvailability } from "@/utils/launchpad-availability";
 import { filterPublicLaunchpadApplications } from "@/utils/launchpad";
+import { hasReceivedFinalPayout } from "@/utils/farm-reward-end";
 import { type AuctionApplication } from "@/hooks/hub-listings";
 import { GlowSymbol } from "@/components/glow-symbol";
 import { CashMinerIcon, DelegationIcon } from "@/components/impact-icons";
@@ -296,6 +297,8 @@ interface PerformanceRowData {
   isProtocolDepositUsd: boolean;
   weeksActive: number;
   totalWeeks: number;
+  /** The farm has finished its reward period (no weeks left). */
+  isRecoveryComplete?: boolean;
   inProgressPercent?: number;
   inProgressFilledLabel?: string | null;
   inProgressUserSteps?: number;
@@ -481,15 +484,22 @@ function getTotalRewardsParts(
 function getLastWeekFromBreakdown(
   weeklyBreakdown:
     | Array<{
+        weekNumber: number;
         inflationRewards: string;
         protocolDepositRewards: string;
         protocolDepositRewardsByAsset?: Record<string, string>;
       }>
     | undefined,
-  pdAsset: string
+  pdAsset: string,
+  reportWeek?: number
 ): { glwEmission: number; pd: number } {
   const last = weeklyBreakdown?.[weeklyBreakdown.length - 1];
   if (!last) return { glwEmission: 0, pd: 0 };
+  // A farm with no payout in the report week (its rewards ended) earned
+  // nothing last week, so don't repeat its final payout.
+  if (reportWeek !== undefined && last.weekNumber !== reportWeek) {
+    return { glwEmission: 0, pd: 0 };
+  }
   const glwEmission = parseGlwFromWei(last.inflationRewards ?? "0");
   const pdRaw =
     last.protocolDepositRewardsByAsset?.[pdAsset] ??
@@ -1172,7 +1182,11 @@ const FarmPerformanceRow = ({ data }: { data: PerformanceRowData }) => {
                   <span>
                     {fp.weeksProgress(data.weeksActive, data.totalWeeks)}
                   </span>
-                  <span>{fp.weeksLeft(weeksRemaining)}</span>
+                  <span>
+                    {data.isRecoveryComplete
+                      ? fp.recoveryComplete
+                      : fp.weeksLeft(weeksRemaining)}
+                  </span>
                 </div>
                 <div className="relative w-full h-3 bg-muted/70 dark:bg-muted rounded-full overflow-hidden border border-border/30 dark:border-border/40">
                   <div
@@ -1350,7 +1364,11 @@ const FarmPerformanceRow = ({ data }: { data: PerformanceRowData }) => {
                   <span>
                     {fp.weeksProgressShort(data.weeksActive, data.totalWeeks)}
                   </span>
-                  <span>{fp.weeksLeft(weeksRemaining)}</span>
+                  <span>
+                    {data.isRecoveryComplete
+                      ? fp.recoveryComplete
+                      : fp.weeksLeft(weeksRemaining)}
+                  </span>
                 </div>
                 <div className="relative w-full h-2.5 bg-muted/70 dark:bg-muted rounded-full overflow-hidden border border-border/30 dark:border-border/40">
                   <div
@@ -2106,7 +2124,15 @@ export function FarmsPerformanceDialogContent({
       // PD separately (the backend's summed lastWeekRewards mixes assets).
       const lwPdAsset = farm.asset ?? "GLW";
       const lwPdIsGlw = formatProtocolDepositAsset(lwPdAsset) === "GLW";
-      const lw = getLastWeekFromBreakdown(farm.weeklyBreakdown, lwPdAsset);
+      // Only a farm that has received its final payout drops it, so a late
+      // weekly report doesn't blank farms that are still earning.
+      const lw = getLastWeekFromBreakdown(
+        farm.weeklyBreakdown,
+        lwPdAsset,
+        hasReceivedFinalPayout(farm)
+          ? rewardsBreakdown.weekRange.endWeek
+          : undefined
+      );
 
       return {
         farmId: farm.farmId,
@@ -2124,6 +2150,7 @@ export function FarmsPerformanceDialogContent({
         isProtocolDepositUsd,
         weeksActive,
         totalWeeks,
+        isRecoveryComplete: farm.weeksLeft === 0,
       };
     });
 

@@ -436,6 +436,7 @@ export interface WidgetStrings {
     statusLabel: string;
     processing: string;
     wksFormat: (active: number, total: number) => string;
+    recoveryComplete: string;
     readyToClaim: string;
     calculating: string;
     earned: string;
@@ -1148,6 +1149,7 @@ const en: WidgetStrings = {
     statusLabel: "Status",
     processing: "Processing purchase",
     wksFormat: (active, total) => `${active} / ${total} wks`,
+    recoveryComplete: "Recovery complete",
     readyToClaim: "Ready to claim",
     calculating: "Calculating",
     earned: "Earned",
@@ -1875,6 +1877,7 @@ const ko: WidgetStrings = {
     statusLabel: "상태",
     processing: "구매 처리 중",
     wksFormat: (active, total) => `${active} / ${total}주`,
+    recoveryComplete: "회수 완료",
     readyToClaim: "클레임 준비됨",
     calculating: "계산 중",
     earned: "획득",
@@ -2592,6 +2595,7 @@ const zh: WidgetStrings = {
     statusLabel: "状态",
     processing: "购买处理中",
     wksFormat: (active, total) => `${active} / ${total} 周`,
+    recoveryComplete: "回收完成",
     readyToClaim: "可领取",
     calculating: "计算中",
     earned: "已赚取",

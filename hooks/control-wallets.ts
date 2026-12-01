@@ -458,7 +458,9 @@ export function useWalletV2Claims(
           walletAddress,
           {
             endWeek: currentEpoch - 1,
-            limit: 150,
+            // One row per week per payout token; 520 is the backend maximum,
+            // so multi-token wallets keep their full history.
+            limit: 520,
           },
         );
       },
@@ -623,7 +625,9 @@ export function useClaimableRewards(
         walletAddress,
         {
           endWeek,
-          limit: 100,
+          // One row per week per payout token; 520 is the backend maximum,
+          // so multi-token wallets keep their full claims history.
+          limit: 520,
         },
       );
     },

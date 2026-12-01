@@ -77,6 +77,7 @@ import { QUERY_KEYS } from "@/hooks/query-keys";
 import { trackEvent } from "@/lib/telemetry";
 import { GENESIS_TIMESTAMP, getCurrentEpoch } from "@/utils/getCurrentEpoch";
 import { isPendingStartStatus } from "@/utils/pending-start-cards";
+import { hasReceivedFinalPayout } from "@/utils/farm-reward-end";
 import {
   formatProtocolDepositAsset,
   normalizeDashboardAsset,
@@ -1085,6 +1086,30 @@ export default function SolarFarmWidget({
     const filledHistoryByAsset = new Map<string, AssetHistoryPoint[]>();
     const rawHistoryByAsset = new Map<string, AssetHistoryPoint[]>();
 
+    // Extend each series with zero weeks up to the report week, so a token
+    // whose farms have all ended (for example V1 farms after their last week)
+    // drops to 0 instead of repeating its final payout. Only once the report
+    // week has landed for this wallet, or every farm here has ended, so a late
+    // weekly report doesn't zero out farms that are still earning.
+    const reportWeek = data?.weekRange.endWeek;
+    let walletLatestWeek = 0;
+    for (const byWeek of amountsByAsset.values()) {
+      for (const week of byWeek.keys()) {
+        walletLatestWeek = Math.max(walletLatestWeek, week);
+      }
+    }
+    const otherFarms = data?.otherFarmsWithRewards?.farms ?? [];
+    const allFarmsEnded =
+      (data?.farmDetails.length ?? 0) === 0 &&
+      otherFarms.length > 0 &&
+      otherFarms.every(hasReceivedFinalPayout);
+    const chartEndWeek =
+      reportWeek !== undefined &&
+      reportWeek <= currentWeek &&
+      (walletLatestWeek === reportWeek || allFarmsEnded)
+        ? reportWeek
+        : null;
+
     for (const asset of availableAssets) {
       const byWeek = amountsByAsset.get(asset) ?? new Map<number, number>();
       const rawPoints = Array.from(byWeek.entries())
@@ -1100,7 +1125,10 @@ export default function SolarFarmWidget({
       const filledPoints: AssetHistoryPoint[] = [];
       if (rawPoints.length > 0) {
         const firstWeek = rawPoints[0]?.weekNumber ?? FIRST_V2_WEEK;
-        const lastWeek = rawPoints.at(-1)?.weekNumber ?? firstWeek;
+        const lastWeek = Math.max(
+          rawPoints.at(-1)?.weekNumber ?? firstWeek,
+          chartEndWeek ?? 0
+        );
 
         for (let week = firstWeek; week <= lastWeek; week += 1) {
           filledPoints.push({
@@ -1205,7 +1233,10 @@ export default function SolarFarmWidget({
   );
 
   const stats = React.useMemo(() => {
-    const historicalLast = selectedAssetRawHistory.at(-1)?.amount ?? 0;
+    // The filled series ends on the report week, so this is 0 for a token
+    // whose farms have all ended.
+    const historicalLast =
+      (filledHistoryByAsset.get(selectedAsset) ?? []).at(-1)?.amount ?? 0;
     const isEstimatedWeeklyPayout =
       historicalLast <= 0 && selectedAssetEstimatedInProgress > 0;
     const weeklyPayout = isEstimatedWeeklyPayout
@@ -1267,8 +1298,9 @@ export default function SolarFarmWidget({
     };
   }, [
     data,
+    filledHistoryByAsset,
+    selectedAsset,
     selectedAssetEstimatedInProgress,
-    selectedAssetRawHistory,
     shopMinerHoldings,
     splitsActivity,
   ]);

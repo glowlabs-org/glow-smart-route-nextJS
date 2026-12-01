@@ -407,6 +407,7 @@ export interface BigDialogsStrings {
     weeksProgress: (active: number, total: number) => string;
     weeksProgressShort: (active: number, total: number) => string;
     weeksLeft: (weeks: number) => string;
+    recoveryComplete: string;
     weekOf: (active: number, total: number) => string;
     remainingWeeks: (weeks: number) => string;
     startsEarningOn: (date: string | null) => string;
@@ -887,6 +888,7 @@ const en: BigDialogsStrings = {
     weeksProgress: (active, total) => `${active} / ${total} weeks`,
     weeksProgressShort: (active, total) => `${active} / ${total} wks`,
     weeksLeft: (weeks) => `${weeks} left`,
+    recoveryComplete: "Recovery complete",
     weekOf: (active, total) => `${active} of ${total}`,
     remainingWeeks: (weeks) => `${weeks} weeks`,
     startsEarningOn: (date) => `Starts earning ${date ?? "—"}`,
@@ -1366,6 +1368,7 @@ const ko: BigDialogsStrings = {
     weeksProgress: (active, total) => `${active} / ${total}주`,
     weeksProgressShort: (active, total) => `${active} / ${total}주`,
     weeksLeft: (weeks) => `${weeks}주 남음`,
+    recoveryComplete: "회수 완료",
     weekOf: (active, total) => `${active} / ${total}`,
     remainingWeeks: (weeks) => `${weeks}주`,
     startsEarningOn: (date) => `수익 시작 ${date ?? "—"}`,
@@ -1837,6 +1840,7 @@ const zh: BigDialogsStrings = {
     weeksProgress: (active, total) => `${active} / ${total} 周`,
     weeksProgressShort: (active, total) => `${active} / ${total} 周`,
     weeksLeft: (weeks) => `剩余 ${weeks} 周`,
+    recoveryComplete: "回收完成",
     weekOf: (active, total) => `${active} / ${total}`,
     remainingWeeks: (weeks) => `${weeks} 周`,
     startsEarningOn: (date) => `开始获益 ${date ?? "—"}`,
