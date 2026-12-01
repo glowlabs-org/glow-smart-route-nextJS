@@ -2123,10 +2123,12 @@ export function FarmsPerformanceDialogContent({
       // PD separately (the backend's summed lastWeekRewards mixes assets).
       const lwPdAsset = farm.asset ?? "GLW";
       const lwPdIsGlw = formatProtocolDepositAsset(lwPdAsset) === "GLW";
+      // Only an ended farm drops its last payout, so a late weekly report
+      // doesn't blank farms that are still earning.
       const lw = getLastWeekFromBreakdown(
         farm.weeklyBreakdown,
         lwPdAsset,
-        rewardsBreakdown.weekRange.endWeek
+        farm.weeksLeft === 0 ? rewardsBreakdown.weekRange.endWeek : undefined
       );
 
       return {

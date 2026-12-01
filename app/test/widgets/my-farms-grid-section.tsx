@@ -587,10 +587,13 @@ function getFarmLastWeekLabel(farm: FarmCardData): string | null {
     fallbackAsset: farm.protocolDepositAsset,
   });
   const latestWeek = groupedWeeks.at(-1);
-  // A farm with no payout in the report week (its rewards ended) earned
-  // nothing last week, so don't repeat its final payout.
+  // A farm that has ended and had no payout in the report week earned
+  // nothing last week, so don't repeat its final payout. Farms still earning
+  // keep their latest payout even if the weekly report is late.
   const isLatestWeekCurrent =
-    farm.reportWeek === undefined || latestWeek?.weekNumber === farm.reportWeek;
+    !farm.isRecoveryComplete ||
+    farm.reportWeek === undefined ||
+    latestWeek?.weekNumber === farm.reportWeek;
 
   if (latestWeek && isLatestWeekCurrent) {
     const protocolDepositEntries = getProtocolDepositDisplayEntries({
