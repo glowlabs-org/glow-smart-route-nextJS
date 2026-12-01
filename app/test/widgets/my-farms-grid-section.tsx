@@ -2556,7 +2556,11 @@ export default function MyFarmsGridSection({
           protocolDepositAsset,
           isProtocolDepositUsd: false,
           weeksActive: farm.totalWeeksEarned,
-          totalWeeks: 100,
+          totalWeeks:
+            farm.weeksLeft === 0 ? Math.max(farm.totalWeeksEarned, 1) : 100,
+          isRecoveryComplete: farm.weeksLeft === 0,
+          finalPayoutReceived: farm.weeksLeft === 0,
+          reportWeek: rewardsBreakdown?.weekRange.endWeek,
           weeklyBreakdown: farm.weeklyBreakdown,
           lastWeekRewardsGlw: parseGlwFromWei(farm.lastWeekRewards ?? "0"),
           delegatedAmountsByAsset:
@@ -2587,7 +2591,11 @@ export default function MyFarmsGridSection({
           protocolDepositAsset: "USDC",
           isProtocolDepositUsd: true,
           weeksActive: farm.totalWeeksEarned,
-          totalWeeks: 99,
+          totalWeeks:
+            farm.weeksLeft === 0 ? Math.max(farm.totalWeeksEarned, 1) : 99,
+          isRecoveryComplete: farm.weeksLeft === 0,
+          finalPayoutReceived: farm.weeksLeft === 0,
+          reportWeek: rewardsBreakdown?.weekRange.endWeek,
           weeklyBreakdown: farm.weeklyBreakdown,
           lastWeekRewardsGlw: parseGlwFromWei(farm.lastWeekRewards ?? "0"),
           recentlyAddedNote:
