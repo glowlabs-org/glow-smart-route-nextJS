@@ -97,7 +97,10 @@ import {
   type DelegationAmountsByAsset,
 } from "@/utils/wallet-launchpad";
 import { shouldIncludePendingStartCard } from "@/utils/pending-start-cards";
-import { hasReceivedFinalPayout } from "@/utils/farm-reward-end";
+import {
+  getBoughtFarmTotalWeeks,
+  hasReceivedFinalPayout,
+} from "@/utils/farm-reward-end";
 import {
   buildPendingRewardTimeline,
   formatRewardPipelineDate,
@@ -2556,7 +2559,10 @@ export default function MyFarmsGridSection({
           protocolDepositAsset,
           isProtocolDepositUsd: false,
           weeksActive: farm.totalWeeksEarned,
-          totalWeeks: 100,
+          totalWeeks: getBoughtFarmTotalWeeks(farm, 100),
+          isRecoveryComplete: farm.weeksLeft === 0,
+          finalPayoutReceived: farm.weeksLeft === 0,
+          reportWeek: rewardsBreakdown?.weekRange.endWeek,
           weeklyBreakdown: farm.weeklyBreakdown,
           lastWeekRewardsGlw: parseGlwFromWei(farm.lastWeekRewards ?? "0"),
           delegatedAmountsByAsset:
@@ -2587,7 +2593,10 @@ export default function MyFarmsGridSection({
           protocolDepositAsset: "USDC",
           isProtocolDepositUsd: true,
           weeksActive: farm.totalWeeksEarned,
-          totalWeeks: 99,
+          totalWeeks: getBoughtFarmTotalWeeks(farm, 99),
+          isRecoveryComplete: farm.weeksLeft === 0,
+          finalPayoutReceived: farm.weeksLeft === 0,
+          reportWeek: rewardsBreakdown?.weekRange.endWeek,
           weeklyBreakdown: farm.weeklyBreakdown,
           lastWeekRewardsGlw: parseGlwFromWei(farm.lastWeekRewards ?? "0"),
           recentlyAddedNote:

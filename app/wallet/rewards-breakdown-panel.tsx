@@ -862,7 +862,8 @@ export function RewardsBreakdownPanel({
                                   {rb.weeksRemaining}
                                 </span>
                                 <span className="font-semibold">
-                                  {100 - farm.totalWeeksEarned}
+                                  {farm.weeksLeft ??
+                                    Math.max(0, 100 - farm.totalWeeksEarned)}
                                 </span>
                               </div>
                               <div className="flex justify-between items-center pb-2 border-b">
@@ -1034,7 +1035,8 @@ export function RewardsBreakdownPanel({
                                   {rb.weeksRemaining}
                                 </span>
                                 <span className="font-semibold">
-                                  {99 - farm.totalWeeksEarned}
+                                  {farm.weeksLeft ??
+                                    Math.max(0, 99 - farm.totalWeeksEarned)}
                                 </span>
                               </div>
                               <div className="flex justify-between items-center">

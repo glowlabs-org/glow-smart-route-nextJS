@@ -216,6 +216,9 @@ export interface RewardsBreakdownResponse {
     totalProtocolDepositRewards: string;
     totalProtocolDepositRewardsByAsset?: Record<string, string>;
     lastWeekRewards: string;
+    /** Weeks of rewards left; 0 once the reward period is over. null when
+     * unknown. Missing on older backend responses. */
+    weeksLeft?: number | null;
     apy: string;
     weeklyBreakdown: Array<{
       weekNumber: number;

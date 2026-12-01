@@ -67,7 +67,10 @@ import {
 } from "@/utils/launchpad-rewards";
 import { getLaunchpadAvailability } from "@/utils/launchpad-availability";
 import { filterPublicLaunchpadApplications } from "@/utils/launchpad";
-import { hasReceivedFinalPayout } from "@/utils/farm-reward-end";
+import {
+  getBoughtFarmTotalWeeks,
+  hasReceivedFinalPayout,
+} from "@/utils/farm-reward-end";
 import { type AuctionApplication } from "@/hooks/hub-listings";
 import { GlowSymbol } from "@/components/glow-symbol";
 import { CashMinerIcon, DelegationIcon } from "@/components/impact-icons";
@@ -2012,9 +2015,14 @@ export function FarmsPerformanceDialogContent({
           const inflation = parseGlwFromWei(farm.totalInflationRewards);
           // Last week's GLW emission + PD return; surface sGCTL PD separately.
           const lwPdIsGlw = protocolDepositAsset === "GLW";
+          // An ended farm with no payout in the report week earned nothing
+          // last week, so don't repeat its final payout.
           const lw = getLastWeekFromBreakdown(
             farm.weeklyBreakdown,
-            protocolDepositAsset
+            protocolDepositAsset,
+            farm.weeksLeft === 0
+              ? rewardsBreakdown.weekRange.endWeek
+              : undefined
           );
           return {
             farmId: farm.farmId,
@@ -2033,7 +2041,8 @@ export function FarmsPerformanceDialogContent({
             protocolDepositAsset,
             isProtocolDepositUsd: false,
             weeksActive: farm.totalWeeksEarned,
-            totalWeeks: 100,
+            totalWeeks: getBoughtFarmTotalWeeks(farm, 100),
+            isRecoveryComplete: farm.weeksLeft === 0,
             delegatedAmountsByAsset,
             recoveredAmountsByAsset,
           };
@@ -2059,7 +2068,8 @@ export function FarmsPerformanceDialogContent({
           protocolDepositAsset: "USDC",
           isProtocolDepositUsd: true,
           weeksActive: farm.totalWeeksEarned,
-          totalWeeks: 99,
+          totalWeeks: getBoughtFarmTotalWeeks(farm, 99),
+          isRecoveryComplete: farm.weeksLeft === 0,
         };
       }
     );
