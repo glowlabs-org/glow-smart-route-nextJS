@@ -587,8 +587,12 @@ function getFarmLastWeekLabel(farm: FarmCardData): string | null {
     fallbackAsset: farm.protocolDepositAsset,
   });
   const latestWeek = groupedWeeks.at(-1);
+  // A farm with no payout in the report week (its rewards ended) earned
+  // nothing last week, so don't repeat its final payout.
+  const isLatestWeekCurrent =
+    farm.reportWeek === undefined || latestWeek?.weekNumber === farm.reportWeek;
 
-  if (latestWeek) {
+  if (latestWeek && isLatestWeekCurrent) {
     const protocolDepositEntries = getProtocolDepositDisplayEntries({
       byAsset: latestWeek.protocolDepositByAsset,
       isProtocolDepositUsd: farm.isProtocolDepositUsd,
@@ -650,6 +654,11 @@ interface FarmCardData {
   isProtocolDepositUsd: boolean;
   weeksActive: number;
   totalWeeks: number;
+  /** The farm has finished its reward period (no weeks left). */
+  isRecoveryComplete?: boolean;
+  /** Latest weekly report week; set when last week's rewards must come from
+   * that week only. */
+  reportWeek?: number;
   weeklyBreakdown: Array<{
     weekNumber: number;
     inflationRewards: string;
@@ -1383,7 +1392,11 @@ function FarmCard({
                     isCompact ? "text-[9px]" : "text-[10px]",
                   )}
                 >
-                  {isPendingStart ? t.widgets.myFarms.statusLabel : t.widgets.myFarms.active}
+                  {isPendingStart
+                    ? t.widgets.myFarms.statusLabel
+                    : farm.isRecoveryComplete
+                      ? t.widgets.myFarms.recoveryComplete
+                      : t.widgets.myFarms.active}
                 </div>
                 <div
                   className={cn(
@@ -2630,6 +2643,8 @@ export default function MyFarmsGridSection({
         isProtocolDepositUsd,
         weeksActive,
         totalWeeks,
+        isRecoveryComplete: farm.weeksLeft === 0,
+        reportWeek: rewardsBreakdown?.weekRange.endWeek,
         weeklyBreakdown: farm.weeklyBreakdown,
         lastWeekRewardsGlw: parseGlwFromWei(farm.lastWeekRewards ?? "0"),
       });

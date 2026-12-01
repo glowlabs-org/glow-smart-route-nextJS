@@ -505,6 +505,17 @@ export function FarmsView({ selectedFarmId, onSelectFarm }: FarmsViewProps) {
       ? efficiencyData
       : [efficiencyData];
 
+    // Latest week any farm was paid. A farm whose most recent payout is older
+    // has finished its reward period (for example a V1 farm after its last
+    // week), so it shows no weekly rewards instead of its final payout.
+    let latestPaidWeek = 0;
+    for (const result of Object.values(batchWeeklyRewardsData?.results ?? {})) {
+      if (!result || !("rewards" in result)) continue;
+      for (const reward of result.rewards) {
+        latestPaidWeek = Math.max(latestPaidWeek, reward.weekNumber);
+      }
+    }
+
     const farmsWithRewards = farmsList.map((farm) => {
       const batchResult = batchWeeklyRewardsData?.results?.[farm.farmId];
       let weeklyGlwRewards = 0;
@@ -522,6 +533,16 @@ export function FarmsView({ selectedFarmId, onSelectFarm }: FarmsViewProps) {
           (a, b) => b.weekNumber - a.weekNumber
         );
         const mostRecentWeekReward = sortedRewards[0];
+        if (mostRecentWeekReward.weekNumber < latestPaidWeek) {
+          return {
+            ...farm,
+            weeklyGlwRewards,
+            weeklyProtocolDeposit,
+            weeklyProtocolDepositRewards,
+            paymentCurrency,
+            totalRewardsUsd,
+          };
+        }
 
         weeklyGlwRewards = new Decimal(mostRecentWeekReward.glowInflationTotal)
           .div(1e18)
