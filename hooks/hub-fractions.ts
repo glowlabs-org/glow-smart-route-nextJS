@@ -233,6 +233,7 @@ export interface RewardsBreakdownResponse {
       farmName: string | null;
       builtEpoch: number | null;
       weeksLeft: number | null;
+      endEpochInclusive?: number | null;
       asset: string | null;
       totalInflationRewards: string;
       totalProtocolDepositRewards: string;

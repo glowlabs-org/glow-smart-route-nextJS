@@ -77,6 +77,7 @@ import { QUERY_KEYS } from "@/hooks/query-keys";
 import { trackEvent } from "@/lib/telemetry";
 import { GENESIS_TIMESTAMP, getCurrentEpoch } from "@/utils/getCurrentEpoch";
 import { isPendingStartStatus } from "@/utils/pending-start-cards";
+import { hasReceivedFinalPayout } from "@/utils/farm-reward-end";
 import {
   formatProtocolDepositAsset,
   normalizeDashboardAsset,
@@ -1101,7 +1102,7 @@ export default function SolarFarmWidget({
     const allFarmsEnded =
       (data?.farmDetails.length ?? 0) === 0 &&
       otherFarms.length > 0 &&
-      otherFarms.every((farm) => farm.weeksLeft === 0);
+      otherFarms.every(hasReceivedFinalPayout);
     const chartEndWeek =
       reportWeek !== undefined &&
       reportWeek <= currentWeek &&
@@ -1290,10 +1291,10 @@ export default function SolarFarmWidget({
       isEstimatedWeeklyPayout,
       activeMiners: minerFarmIds.size,
       activeDelegations: delegationFarmIds.size,
-      // Farms that have finished their reward period are not active.
-      activeOtherRewards: (data?.otherFarmsWithRewards?.farms ?? []).filter(
-        (farm) => farm.weeksLeft !== 0
-      ).length,
+      activeOtherRewards:
+        data?.otherFarmsWithRewards?.count ??
+        data?.otherFarmsWithRewards?.farms.length ??
+        0,
     };
   }, [
     data,

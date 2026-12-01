@@ -97,6 +97,7 @@ import {
   type DelegationAmountsByAsset,
 } from "@/utils/wallet-launchpad";
 import { shouldIncludePendingStartCard } from "@/utils/pending-start-cards";
+import { hasReceivedFinalPayout } from "@/utils/farm-reward-end";
 import {
   buildPendingRewardTimeline,
   formatRewardPipelineDate,
@@ -587,11 +588,11 @@ function getFarmLastWeekLabel(farm: FarmCardData): string | null {
     fallbackAsset: farm.protocolDepositAsset,
   });
   const latestWeek = groupedWeeks.at(-1);
-  // A farm that has ended and had no payout in the report week earned
-  // nothing last week, so don't repeat its final payout. Farms still earning
-  // keep their latest payout even if the weekly report is late.
+  // A farm that has received its final payout and had none in the report
+  // week earned nothing last week, so don't repeat its final payout. Other
+  // farms keep their latest payout even if the weekly report is late.
   const isLatestWeekCurrent =
-    !farm.isRecoveryComplete ||
+    !farm.finalPayoutReceived ||
     farm.reportWeek === undefined ||
     latestWeek?.weekNumber === farm.reportWeek;
 
@@ -659,6 +660,8 @@ interface FarmCardData {
   totalWeeks: number;
   /** The farm has finished its reward period (no weeks left). */
   isRecoveryComplete?: boolean;
+  /** The farm has been paid for its last reward week. */
+  finalPayoutReceived?: boolean;
   /** Latest weekly report week; set when last week's rewards must come from
    * that week only. */
   reportWeek?: number;
@@ -2647,6 +2650,7 @@ export default function MyFarmsGridSection({
         weeksActive,
         totalWeeks,
         isRecoveryComplete: farm.weeksLeft === 0,
+        finalPayoutReceived: hasReceivedFinalPayout(farm),
         reportWeek: rewardsBreakdown?.weekRange.endWeek,
         weeklyBreakdown: farm.weeklyBreakdown,
         lastWeekRewardsGlw: parseGlwFromWei(farm.lastWeekRewards ?? "0"),

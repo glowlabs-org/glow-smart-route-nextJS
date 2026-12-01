@@ -67,6 +67,7 @@ import {
 } from "@/utils/launchpad-rewards";
 import { getLaunchpadAvailability } from "@/utils/launchpad-availability";
 import { filterPublicLaunchpadApplications } from "@/utils/launchpad";
+import { hasReceivedFinalPayout } from "@/utils/farm-reward-end";
 import { type AuctionApplication } from "@/hooks/hub-listings";
 import { GlowSymbol } from "@/components/glow-symbol";
 import { CashMinerIcon, DelegationIcon } from "@/components/impact-icons";
@@ -2123,12 +2124,14 @@ export function FarmsPerformanceDialogContent({
       // PD separately (the backend's summed lastWeekRewards mixes assets).
       const lwPdAsset = farm.asset ?? "GLW";
       const lwPdIsGlw = formatProtocolDepositAsset(lwPdAsset) === "GLW";
-      // Only an ended farm drops its last payout, so a late weekly report
-      // doesn't blank farms that are still earning.
+      // Only a farm that has received its final payout drops it, so a late
+      // weekly report doesn't blank farms that are still earning.
       const lw = getLastWeekFromBreakdown(
         farm.weeklyBreakdown,
         lwPdAsset,
-        farm.weeksLeft === 0 ? rewardsBreakdown.weekRange.endWeek : undefined
+        hasReceivedFinalPayout(farm)
+          ? rewardsBreakdown.weekRange.endWeek
+          : undefined
       );
 
       return {
