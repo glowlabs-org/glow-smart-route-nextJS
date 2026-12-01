@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { hasReceivedFinalPayout } from "../farm-reward-end";
+import {
+  getBoughtFarmTotalWeeks,
+  hasReceivedFinalPayout,
+} from "../farm-reward-end";
 
 const weeks = (...numbers: number[]) =>
   numbers.map((weekNumber) => ({ weekNumber }));
@@ -39,5 +42,26 @@ describe("hasReceivedFinalPayout", () => {
         weeklyBreakdown: weeks(159, 157, 158),
       })
     ).toBe(true);
+  });
+});
+
+describe("getBoughtFarmTotalWeeks", () => {
+  it("adds weeks left to weeks earned", () => {
+    expect(
+      getBoughtFarmTotalWeeks({ totalWeeksEarned: 34, weeksLeft: 41 }, 99)
+    ).toBe(75);
+  });
+
+  it("equals weeks earned once the farm has ended", () => {
+    expect(
+      getBoughtFarmTotalWeeks({ totalWeeksEarned: 100, weeksLeft: 0 }, 100)
+    ).toBe(100);
+  });
+
+  it("falls back to the default when weeks left is unknown", () => {
+    expect(
+      getBoughtFarmTotalWeeks({ totalWeeksEarned: 34, weeksLeft: null }, 99)
+    ).toBe(99);
+    expect(getBoughtFarmTotalWeeks({ totalWeeksEarned: 34 }, 100)).toBe(100);
   });
 });

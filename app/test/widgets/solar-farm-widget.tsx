@@ -1099,9 +1099,12 @@ export default function SolarFarmWidget({
       }
     }
     const otherFarms = data?.otherFarmsWithRewards?.farms ?? [];
+    const boughtFarms = data?.farmDetails ?? [];
     const allFarmsEnded =
-      (data?.farmDetails.length ?? 0) === 0 &&
-      otherFarms.length > 0 &&
+      boughtFarms.length + otherFarms.length > 0 &&
+      boughtFarms.every(
+        (farm) => farm.weeksLeft === 0 && BigInt(farm.lastWeekRewards || "0") === 0n
+      ) &&
       otherFarms.every(hasReceivedFinalPayout);
     const chartEndWeek =
       reportWeek !== undefined &&

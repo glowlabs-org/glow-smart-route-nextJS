@@ -67,7 +67,10 @@ import {
 } from "@/utils/launchpad-rewards";
 import { getLaunchpadAvailability } from "@/utils/launchpad-availability";
 import { filterPublicLaunchpadApplications } from "@/utils/launchpad";
-import { hasReceivedFinalPayout } from "@/utils/farm-reward-end";
+import {
+  getBoughtFarmTotalWeeks,
+  hasReceivedFinalPayout,
+} from "@/utils/farm-reward-end";
 import { type AuctionApplication } from "@/hooks/hub-listings";
 import { GlowSymbol } from "@/components/glow-symbol";
 import { CashMinerIcon, DelegationIcon } from "@/components/impact-icons";
@@ -2038,8 +2041,7 @@ export function FarmsPerformanceDialogContent({
             protocolDepositAsset,
             isProtocolDepositUsd: false,
             weeksActive: farm.totalWeeksEarned,
-            totalWeeks:
-              farm.weeksLeft === 0 ? Math.max(farm.totalWeeksEarned, 1) : 100,
+            totalWeeks: getBoughtFarmTotalWeeks(farm, 100),
             isRecoveryComplete: farm.weeksLeft === 0,
             delegatedAmountsByAsset,
             recoveredAmountsByAsset,
@@ -2066,8 +2068,7 @@ export function FarmsPerformanceDialogContent({
           protocolDepositAsset: "USDC",
           isProtocolDepositUsd: true,
           weeksActive: farm.totalWeeksEarned,
-          totalWeeks:
-            farm.weeksLeft === 0 ? Math.max(farm.totalWeeksEarned, 1) : 99,
+          totalWeeks: getBoughtFarmTotalWeeks(farm, 99),
           isRecoveryComplete: farm.weeksLeft === 0,
         };
       }

@@ -18,3 +18,17 @@ export function hasReceivedFinalPayout(farm: {
   }
   return lastPaidWeek >= endWeek;
 }
+
+/**
+ * Total reward weeks for a bought farm: weeks earned plus the backend's
+ * `weeksLeft`, so miners who bought mid-life and ended farms read correctly.
+ * Falls back to `defaultTotal` (100 for delegations, 99 for miners) when
+ * `weeksLeft` is unknown.
+ */
+export function getBoughtFarmTotalWeeks(
+  farm: { totalWeeksEarned: number; weeksLeft?: number | null },
+  defaultTotal: number
+): number {
+  if (typeof farm.weeksLeft !== "number") return defaultTotal;
+  return Math.max(farm.totalWeeksEarned + farm.weeksLeft, 1);
+}
