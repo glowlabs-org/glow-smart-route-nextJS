@@ -22,7 +22,6 @@ import MyFarmsGridSection from "./widgets/my-farms-grid-section";
 import { MintAndStakeGctlDialog } from "@/components/dialogs/mint-and-stake-gctl-dialog";
 import { useEthersSigner } from "@/hooks/useEthersSigner";
 import { useER20Balances } from "@/hooks/useERC20Balances";
-import DiscordWidget from "./widgets/discord-widget";
 import NewsletterWidget from "./widgets/newsletter-widget";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
@@ -864,23 +863,13 @@ export default function GlowSoftDashboard({
               <section className="flex flex-col gap-8">
                 <SectionHeader title={t.home.sections.stayConnected} />
                 <div className="rounded-3xl bg-card dark:bg-card border border-border/20 dark:border-white/10 p-4 sm:p-6 lg:p-12">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 divide-y lg:divide-y-0 lg:divide-x divide-border/20 dark:divide-white/10 items-stretch">
-                    <div className="pb-8 lg:pb-0 lg:pr-10 lg:col-span-5 flex min-h-[340px]">
-                      <WidgetErrorBoundary>
-                        <NewsletterWidget
-                          className="w-full h-full"
-                          variant="minimal"
-                        />
-                      </WidgetErrorBoundary>
-                    </div>
-                    <div className="pt-8 lg:pt-0 lg:pl-10 lg:col-span-7 flex min-h-[340px]">
-                      <WidgetErrorBoundary>
-                        <DiscordWidget
-                          className="w-full h-full"
-                          variant="minimal"
-                        />
-                      </WidgetErrorBoundary>
-                    </div>
+                  <div className="flex min-h-[340px]">
+                    <WidgetErrorBoundary>
+                      <NewsletterWidget
+                        className="w-full h-full"
+                        variant="minimal"
+                      />
+                    </WidgetErrorBoundary>
                   </div>
                 </div>
               </section>

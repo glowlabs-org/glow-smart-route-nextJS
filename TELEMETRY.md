@@ -140,12 +140,6 @@ All events below follow `snake_case` and use `dashboard_*` (dashboard surface ar
     - emitted by: `app/test/widgets/newsletter-widget.tsx`
   - Server-side outcomes also tracked in: `app/api/newsletter/route.ts` (`api_newsletter_*`)
 
-- **Community engagement**
-
-  - `dashboard_discord_click`: clicked Discord widget banner
-    - props: `source`, `wallet_connected`, `wallet_address`
-    - emitted by: `app/test/widgets/discord-widget.tsx`
-
 - **Wallet connection**
 
   - `wallet_connected`: initial wallet connection (fires once per address on first connect)

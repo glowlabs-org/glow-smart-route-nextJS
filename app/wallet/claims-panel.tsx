@@ -2477,18 +2477,14 @@ export function ClaimsPanel({
                   Need Help?
                 </div>
                 <div className="text-sm text-muted-foreground">
-                  Join our{" "}
+                  Email{" "}
                   <a
-                    href="https://discord.gg/glowfnd"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="mailto:contact@glow.org"
                     className="underline hover:no-underline font-medium text-foreground transition-colors"
                   >
-                    Discord server
-                  </a>{" "}
-                  and ask for assistance in the{" "}
-                  <span className="font-medium text-foreground">#help</span>{" "}
-                  channel.
+                    contact@glow.org
+                  </a>
+                  .
                 </div>
               </div>
             </div>

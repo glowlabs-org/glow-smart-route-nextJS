@@ -72,7 +72,6 @@ Sections are rendered in this order:
    - `BlogFeaturedWidget`
 6. **Stay Connected**
    - `NewsletterWidget` (minimal)
-   - `DiscordWidget` (minimal)
 
 ## Section Layout Pattern
 
@@ -148,4 +147,3 @@ If the UI drifts, use the widget files below as the source of truth:
 | GlowFaqWidget | `app/test/widgets/glow-faq-widget.tsx` |
 | BlogFeaturedWidget | `app/test/widgets/blog-featured-widget.tsx` |
 | NewsletterWidget | `app/test/widgets/newsletter-widget.tsx` |
-| DiscordWidget | `app/test/widgets/discord-widget.tsx` |
