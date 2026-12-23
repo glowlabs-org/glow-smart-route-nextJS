@@ -145,10 +145,7 @@ export default async function RootLayout({
                     "@type": "ImageObject",
                     url: `${SEO.siteUrl}/Chrome_512x512.png`,
                   },
-                  sameAs: [
-                    "https://twitter.com/glaboratory",
-                    "https://discord.gg/glow",
-                  ],
+                  sameAs: ["https://twitter.com/glaboratory"],
                 },
                 {
                   "@type": "WebSite",

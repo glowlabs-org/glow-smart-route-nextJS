@@ -71,7 +71,6 @@ import { Badge } from "@/components/ui/badge";
 import { RewardsBreakdownPanel } from "./rewards-breakdown-panel";
 import Image from "next/image";
 import { ConnectButton } from "@/components/connect-button";
-import { DiscordLogoIcon } from "@radix-ui/react-icons";
 import { trackEvent } from "@/lib/telemetry";
 import {
   parseTokenAmountFromBaseUnits,
@@ -855,29 +854,13 @@ export default function View() {
                 <p className="text-black/60 mt-4 text-base md:text-lg">
                   {t.walletView.quoteAuthor}
                 </p>
-                <div className="mt-8 flex justify-center">
-                  {isConnected ? (
-                    <Button
-                      onClick={() =>
-                        window.open(
-                          "https://discord.gg/glowfnd",
-                          "_blank",
-                          "noopener,noreferrer",
-                        )
-                      }
-                      className="rounded-full h-12 px-6"
-                    >
-                      <span className="mr-3">{t.walletView.joinDiscord}</span>
-                      <span className="inline-flex items-center justify-center h-7 w-7 rounded-full">
-                        <DiscordLogoIcon />
-                      </span>
-                    </Button>
-                  ) : (
+                {!isConnected && (
+                  <div className="mt-8 flex justify-center">
                     <div className="w-full max-w-sm">
                       <ConnectButton variant="default" size="large" />
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
             <div className="hidden dark:block rounded-3xl bg-muted p-8 md:p-12">
@@ -886,29 +869,13 @@ export default function View() {
                 <p className="text-muted-foreground mt-4 text-base md:text-lg">
                   {t.walletView.quoteAuthor}
                 </p>
-                <div className="mt-8 flex justify-center">
-                  {isConnected ? (
-                    <Button
-                      onClick={() =>
-                        window.open(
-                          "https://discord.gg/glowfnd",
-                          "_blank",
-                          "noopener,noreferrer",
-                        )
-                      }
-                      className="rounded-full h-12 px-6"
-                    >
-                      <span className="mr-3">{t.walletView.joinDiscord}</span>
-                      <span className="inline-flex items-center justify-center h-7 w-7 rounded-full">
-                        <DiscordLogoIcon />
-                      </span>
-                    </Button>
-                  ) : (
+                {!isConnected && (
+                  <div className="mt-8 flex justify-center">
                     <div className="w-full max-w-sm">
                       <ConnectButton variant="default" size="large" />
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
