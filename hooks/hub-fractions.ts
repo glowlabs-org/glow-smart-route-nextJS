@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { hubGet } from "@/lib/api/hub-client";
 import { QUERY_KEYS } from "@/hooks/query-keys";
 import { QUERY_CONFIG } from "@/hooks/query-config";
+import { withoutClaimedRefunds } from "@/lib/claimed-refunds";
 
 export function formatGLW(value: string): string {
   try {
@@ -766,7 +767,7 @@ export function useRefundableFractions(params: {
     staleTime: 30_000,
     queryFn: async () => {
       if (!normalizedWalletAddress) return null;
-      return await hubGet<RefundableFractionsResponse | null>(
+      const response = await hubGet<RefundableFractionsResponse | null>(
         "/fractions/refundable-by-wallet",
         {
           params: { walletAddress: normalizedWalletAddress },
@@ -782,6 +783,7 @@ export function useRefundableFractions(params: {
           },
         }
       );
+      return response ? withoutClaimedRefunds(response) : null;
     },
   });
 

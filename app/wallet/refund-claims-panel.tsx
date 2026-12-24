@@ -22,11 +22,23 @@ import {
 import { cn } from "@/lib/utils";
 import { formatUnits } from "viem";
 import { useOffchainFractions } from "@glowlabs-org/utils/browser";
+import { useQueryClient } from "@tanstack/react-query";
 import { useWalletClient } from "wagmi";
 import { publicClient } from "@/web3/web3/clients/publicClient";
-import { useRefundableFractions, type RefundableFraction } from "@/hooks";
-import { usePolling } from "@/utils/use-polling";
+import {
+  useRefundableFractions,
+  type RefundableFraction,
+  type RefundableFractionsResponse,
+} from "@/hooks";
+import { QUERY_KEYS } from "@/hooks/query-keys";
+import {
+  rememberClaimedRefund,
+  withoutClaimedRefunds,
+} from "@/lib/claimed-refunds";
 import { useLang } from "@/lib/i18n";
+
+// Thrown by @glowlabs-org/utils when the wallet holds no steps on-chain.
+const NOTHING_TO_REFUND_ERROR = "No steps purchased for this fraction";
 
 interface RefundClaimsPanelProps {
   walletAddress: string | undefined;
@@ -40,6 +52,7 @@ export function RefundClaimsPanel({
   variant = "page",
 }: RefundClaimsPanelProps) {
   const { t } = useLang();
+  const queryClient = useQueryClient();
   const { data: walletClient } = useWalletClient();
   const [processingRefunds, setProcessingRefunds] = React.useState<Set<string>>(
     new Set()
@@ -73,43 +86,16 @@ export function RefundClaimsPanel({
     }
   }
 
-  // Use polling hook for checking refund status
-  const { startPolling, isPolling } = usePolling({
-    pollFn: async () => {
-      const { data } = await refetch();
-      return data;
-    },
-    pollInterval: 10000, // 10 seconds
-    maxDuration: 120, // 2 minutes max
-    shouldStopPolling: (data) => {
-      if (!data) return false;
-      // Stop polling when the refund is no longer in the list
-      const processingFractionIds = Array.from(processingRefunds);
-      if (processingFractionIds.length === 0) return false;
-
-      const stillExists = data.refundableFractions.some((refund) =>
-        processingFractionIds.includes(refund.fraction.id)
-      );
-      return !stillExists;
-    },
-    onSuccess: (data) => {
-      setProcessingRefunds(new Set());
-      // Show success toast when refund is confirmed removed
-      toast.success(t.dialogs.refundClaims.refunded, {
-        description: t.dialogs.refundClaims.refundedDesc,
-      });
-      if (onClaimSuccess) {
-        onClaimSuccess();
-      }
-    },
-    onError: (error) => {
-      console.error("Polling timeout:", error);
-      setProcessingRefunds(new Set());
-      toast.warning(t.dialogs.refundClaims.slowPipeline, {
-        description: t.dialogs.refundClaims.slowPipelineDesc,
-      });
-    },
-  });
+  // Removes a settled refund right away. The backend takes up to a minute to
+  // stop listing it, so waiting on a refetch would offer the refund again.
+  function removeSettledRefund(fractionId: string) {
+    if (!walletAddress) return;
+    rememberClaimedRefund(walletAddress, fractionId);
+    queryClient.setQueryData<RefundableFractionsResponse | null>(
+      QUERY_KEYS.fractions.refundable(walletAddress.toLowerCase()),
+      (current) => (current ? withoutClaimedRefunds(current) : current)
+    );
+  }
 
   // Handle individual refund claim
   async function handleClaimRefund(refundableFraction: RefundableFraction) {
@@ -128,25 +114,30 @@ export function RefundClaimsPanel({
         refundableFraction.refundDetails.fractionId
       );
 
-      // Show initial transaction submitted toast
-      toast.info(t.dialogs.refundClaims.submitted, {
-        description: t.dialogs.refundClaims.submittedDesc(txHash),
+      // claimRefund resolves only after the transaction confirms on-chain.
+      removeSettledRefund(fractionId);
+      toast.success(t.dialogs.refundClaims.refunded, {
+        description: t.dialogs.refundClaims.refundedDesc,
         action: {
           label: t.dialogs.refundClaims.viewAction,
           onClick: () =>
             window.open(`https://etherscan.io/tx/${txHash}`, "_blank"),
         },
       });
-
-      // Start polling to check when refund is removed from the list
-      startPolling();
+      onClaimSuccess?.();
     } catch (error: any) {
+      if (error?.message?.includes(NOTHING_TO_REFUND_ERROR)) {
+        removeSettledRefund(fractionId);
+        toast.info(t.dialogs.refundClaims.alreadyClaimed, {
+          description: t.dialogs.refundClaims.alreadyClaimedDesc,
+        });
+        return;
+      }
       console.error("Failed to claim refund:", error);
       toast.error(t.dialogs.refundClaims.failed, {
         description: error?.message || t.dialogs.refundClaims.tryAgain,
       });
-
-      // Remove from processing on error
+    } finally {
       setProcessingRefunds((prev) => {
         const newSet = new Set(prev);
         newSet.delete(fractionId);
@@ -213,24 +204,13 @@ export function RefundClaimsPanel({
             {refundableFractions.length > 1 && (
               <Button
                 onClick={handleClaimAllRefunds}
-                disabled={
-                  isProcessing || processingRefunds.size > 0 || isPolling
-                }
+                disabled={isProcessing || processingRefunds.size > 0}
                 className="w-full sm:w-auto"
               >
-                {isPolling ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                    {t.dialogs.refundClaims.confirming}
-                  </>
-                ) : (
-                  <>
-                    {t.dialogs.refundClaims.claimAll}
-                    <Badge variant="secondary" className="ml-2">
-                      {refundableFractions.length}
-                    </Badge>
-                  </>
-                )}
+                {t.dialogs.refundClaims.claimAll}
+                <Badge variant="secondary" className="ml-2">
+                  {refundableFractions.length}
+                </Badge>
               </Button>
             )}
             <Button
@@ -312,17 +292,13 @@ export function RefundClaimsPanel({
                     size="default"
                     variant="default"
                     onClick={() => handleClaimRefund(refundableFraction)}
-                    disabled={isProcessingThis || isProcessing || isPolling}
+                    disabled={isProcessingThis || isProcessing}
                     className="flex-shrink-0"
                   >
-                    {isProcessingThis ||
-                    (isPolling &&
-                      processingRefunds.has(refundableFraction.fraction.id)) ? (
+                    {isProcessingThis ? (
                       <>
                         <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                        {isPolling
-                          ? t.dialogs.refundClaims.confirming
-                          : t.dialogs.refundClaims.processing}
+                        {t.dialogs.refundClaims.processing}
                       </>
                     ) : (
                       t.dialogs.refundClaims.claim

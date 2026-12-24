@@ -113,17 +113,14 @@ export interface DialogsStrings {
     noRefunds: string;
     connectWallet: string;
     tryAgain: string;
-    slowPipeline: string;
-    slowPipelineDesc: string;
-    submitted: string;
-    submittedDesc: (txHash: string) => string;
     viewAction: string;
     refunded: string;
     refundedDesc: string;
+    alreadyClaimed: string;
+    alreadyClaimedDesc: string;
     failed: string;
     availableRefunds: string;
     description: string;
-    confirming: string;
     claimAll: string;
     refresh: string;
     processing: string;
@@ -319,18 +316,14 @@ const en: DialogsStrings = {
     noRefunds: "No refunds available to claim",
     connectWallet: "Please connect your wallet",
     tryAgain: "Please try again",
-    slowPipeline: "Refund processing is taking longer than expected",
-    slowPipelineDesc:
-      "Your refund may still be processing. Please check your wallet.",
-    submitted: "Refund transaction submitted",
-    submittedDesc: (txHash) => `Transaction: ${txHash}`,
     viewAction: "View",
     refunded: "Refund claimed successfully!",
     refundedDesc: "Your GLW tokens have been refunded to your wallet",
+    alreadyClaimed: "Nothing left to refund",
+    alreadyClaimedDesc: "You may have already claimed this refund. Check your wallet.",
     failed: "Failed to claim refund",
     availableRefunds: "Available Refunds",
     description: "Claim refunds from expired or cancelled listings",
-    confirming: "Confirming...",
     claimAll: "Claim All",
     refresh: "Refresh",
     processing: "Processing...",
@@ -517,18 +510,14 @@ const ko: DialogsStrings = {
     noRefunds: "클레임 가능한 환불이 없습니다",
     connectWallet: "지갑을 연결해주세요",
     tryAgain: "다시 시도해주세요",
-    slowPipeline: "환불 처리가 예상보다 오래 걸리고 있습니다",
-    slowPipelineDesc:
-      "환불이 아직 처리 중일 수 있습니다. 지갑을 확인해주세요.",
-    submitted: "환불 트랜잭션이 제출되었습니다",
-    submittedDesc: (txHash) => `트랜잭션: ${txHash}`,
     viewAction: "보기",
     refunded: "환불 클레임이 완료되었습니다!",
     refundedDesc: "GLW 토큰이 지갑으로 환불되었습니다",
+    alreadyClaimed: "환불할 금액이 남아 있지 않습니다",
+    alreadyClaimedDesc: "이미 클레임한 환불일 수 있습니다. 지갑을 확인해주세요.",
     failed: "환불 클레임에 실패했습니다",
     availableRefunds: "사용 가능한 환불",
     description: "만료되었거나 취소된 목록의 환불을 클레임하세요",
-    confirming: "확인 중...",
     claimAll: "전체 클레임",
     refresh: "새로고침",
     processing: "처리 중...",
@@ -714,17 +703,14 @@ const zh: DialogsStrings = {
     noRefunds: "暂无可领取的退款",
     connectWallet: "请连接您的钱包",
     tryAgain: "请重试",
-    slowPipeline: "退款处理时间超出预期",
-    slowPipelineDesc: "您的退款可能仍在处理中，请检查您的钱包。",
-    submitted: "退款交易已提交",
-    submittedDesc: (txHash) => `交易：${txHash}`,
     viewAction: "查看",
     refunded: "退款领取成功！",
     refundedDesc: "您的 GLW 代币已退还至您的钱包",
+    alreadyClaimed: "没有可退款的余额",
+    alreadyClaimedDesc: "您可能已领取过这笔退款，请检查您的钱包。",
     failed: "退款领取失败",
     availableRefunds: "可领取的退款",
     description: "领取已过期或已取消挂单的退款",
-    confirming: "确认中...",
     claimAll: "全部领取",
     refresh: "刷新",
     processing: "处理中...",
