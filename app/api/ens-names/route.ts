@@ -16,6 +16,8 @@ interface CacheEntry {
 
 const ensCache = new Map<string, CacheEntry>();
 const CACHE_TTL = 24 * 60 * 60 * 1000;
+/** Each address costs paid Ethereum calls, and anyone can call this route. */
+const MAX_ADDRESSES = 1_000;
 
 const ENS_REGISTRY_ABI = [
   {
@@ -176,6 +178,13 @@ export async function POST(request: NextRequest) {
     if (!addresses || !Array.isArray(addresses)) {
       return NextResponse.json(
         { error: "Invalid request, addresses array required" },
+        { status: 400 }
+      );
+    }
+
+    if (addresses.length > MAX_ADDRESSES) {
+      return NextResponse.json(
+        { error: `Send at most ${MAX_ADDRESSES} addresses` },
         { status: 400 }
       );
     }

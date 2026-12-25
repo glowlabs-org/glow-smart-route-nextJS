@@ -38,6 +38,7 @@ import {
   type KolDashboardResponse,
 } from "@/hooks/useKolDashboard";
 import { getBcp47, useLang, type Lang } from "@/lib/i18n";
+import { ambassadorMessage } from "@/lib/ambassador-message";
 
 // ---- Formatting helpers (shared with internal dashboard) ----
 
@@ -295,7 +296,7 @@ function AuthGate({
     setIsSigning(true);
     setError(null);
     try {
-      const message = `Authenticate as Ambassador for Glow Dashboard\n\nWallet: ${address}\nTimestamp: ${Date.now()}`;
+      const message = ambassadorMessage(address, Date.now());
       const signature = await signer.signMessage(message);
       onAuthenticated({ walletAddress: address, signature, message });
     } catch (err) {

@@ -173,12 +173,15 @@ const nextConfig = {
       },
       {
         protocol: "https",
-        hostname: "*.mypinata.cloud",
+        hostname: "pub-65d7379333b140c5a7e4d6e74d173542.r2.dev",
       },
-      // Optional wildcard to support other R2 public buckets if needed
       {
         protocol: "https",
-        hostname: "**.r2.dev",
+        hostname: "pub-311748c72106476cbeabe0a22a59217d.r2.dev",
+      },
+      {
+        protocol: "https",
+        hostname: "pub-7e0365747f054c9e85051df5f20fa815.r2.dev",
       },
     ],
   },

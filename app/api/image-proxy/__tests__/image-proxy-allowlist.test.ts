@@ -21,9 +21,21 @@ describe("isAllowedRemoteImageUrl", () => {
     ).toBe(true);
     expect(
       isAllowedRemoteImageUrl(
-        "https://foo.mypinata.cloud/ipfs/bar.png",
+        "https://silver-managerial-rook-988.mypinata.cloud/ipfs/bar.png",
       ),
     ).toBe(true);
+  });
+
+  it("rejects buckets that anyone can open", () => {
+    for (const url of [
+      "https://pub-00000000000000000000000000000000.r2.dev/evil.svg",
+      "https://foo.mypinata.cloud/ipfs/evil.svg",
+      "https://pub-e71c2d06062242109db2bdd6b0bb5ee0.r2.dev.evil.test/a.jpg",
+      "https://pub-e71c2d06062242109db2bdd6b0bb5ee0.r2.dev@evil.test/a.jpg",
+      "https://pub-e71c2d06062242109db2bdd6b0bb5ee0.r2.dev:8443/a.jpg",
+    ]) {
+      expect(isAllowedRemoteImageUrl(url)).toBe(false);
+    }
   });
 
   it("rejects non-https or unapproved hosts", () => {
