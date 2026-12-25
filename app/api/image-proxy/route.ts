@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import sharp from "sharp";
+import sharp, { type Sharp } from "sharp";
 import { isAllowedRemoteImageUrl } from "@/app/api/image-proxy/image-proxy-allowlist";
 
 export const runtime = "nodejs";
+
+// Farm photos are never SVG files, and SVG decoding has a history of holes.
+sharp.block({ operation: ["VipsForeignLoadSvg"] });
+
+/** The largest farm photos are about 20 MB. */
+const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
 export const revalidate = 604800; // Cache route for 1 week
 
 const CACHE_HEADERS = {
@@ -25,7 +31,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse("Missing url parameter", { status: 400 });
   }
 
-  // Validate URL is from your R2 bucket
+  // Validate that the URL points to one of our own image hosts
   if (!isAllowedRemoteImageUrl(url)) {
     return new NextResponse("Invalid URL", { status: 403 });
   }
@@ -43,6 +49,15 @@ export async function GET(request: NextRequest) {
       return new NextResponse("Image not found", { status: 404 });
     }
 
+    // A redirect must not lead to a host outside the list.
+    if (!isAllowedRemoteImageUrl(imageResponse.url || url)) {
+      return new NextResponse("Invalid URL", { status: 403 });
+    }
+
+    if (Number(imageResponse.headers.get("content-length")) > MAX_IMAGE_BYTES) {
+      return new NextResponse("Image is too large", { status: 413 });
+    }
+
     const imageBuffer = await imageResponse.arrayBuffer();
     const contentType = imageResponse.headers.get("content-type");
 
@@ -57,7 +72,7 @@ export async function GET(request: NextRequest) {
 
     const source = Buffer.from(imageBuffer);
 
-    async function renderWebpFromSharp(input: sharp.Sharp) {
+    async function renderWebpFromSharp(input: Sharp) {
       let pipeline = input;
       if (targetWidth !== null) {
         pipeline = pipeline.resize(targetWidth, null, {

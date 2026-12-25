@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyMessage } from "viem";
+import { isFreshAmbassadorMessage } from "@/lib/ambassador-message";
 import { isKolWallet } from "@/lib/kol";
 import { isValidReferralDashboardPassword } from "@/lib/referral-dashboard-auth";
 
@@ -44,6 +45,13 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(
           { error: "signature and message are required" },
           { status: 400 }
+        );
+      }
+
+      if (!isFreshAmbassadorMessage(message, walletAddress)) {
+        return NextResponse.json(
+          { error: "This signature has expired. Sign in again." },
+          { status: 401 }
         );
       }
 

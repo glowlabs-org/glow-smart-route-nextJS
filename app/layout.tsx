@@ -203,10 +203,14 @@ export default async function RootLayout({
         {/* Umami analytics (production only). Reverted from recorder.js to
             script.js to test whether the larger rrweb bundle was failing to
             init in real browsers. Replays disabled while we diagnose the
-            Vercel-vs-Umami capture-rate gap. */}
+            Vercel-vs-Umami capture-rate gap.
+            Served from our own domain (Umami 3.1.0's script, unchanged) so
+            that a break-in on the Umami server can't run code in this app.
+            After a Umami upgrade, replace the file and this path. */}
         {process.env.NODE_ENV === "production" && (
           <Script
-            src="https://umami-production-c5d3.up.railway.app/script.js"
+            src="/vendor/visits-3.1.0.js"
+            data-host-url="https://umami-production-c5d3.up.railway.app"
             data-website-id="80e6d736-7ef9-4ae8-9db0-b47cf730702d"
             strategy="afterInteractive"
           />
